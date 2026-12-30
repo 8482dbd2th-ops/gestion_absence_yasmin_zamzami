@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243a">
+  <title>SmartAttend — Présences étudiantes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #10243a;
+      --blue: #2866d6;
+      --teal: #0e9f8f;
+      --muted: #738297;
+      --line: #e5ebf2;
+      --background: #f4f7fb;
+      --white: #fff;
+      --red: #b42318;
+      --amber: #a15c00;
+      --green: #087443;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: #182b42;
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 15px;
+      color: white;
+      background: var(--blue);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(.95); }
+    button.secondary { background: #e9eff8; color: var(--navy); }
+    button.danger { background: #fff0ee; color: var(--red); }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    input, select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: white;
+      color: var(--navy);
+    }
+    label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
+    header {
+      padding: 22px clamp(18px, 4vw, 52px);
+      background: var(--navy);
+      color: white;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 12px;
+      background: #1b3f61;
+      font-size: 23px;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 3px 0 0; color: #c7d5e5; font-size: 13px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: calc(100vh - 88px);
+    }
+    aside { padding: 22px 14px; background: #173652; }
+    .nav-button {
+      display: block;
+      width: 100%;
+      margin: 4px 0;
+      text-align: left;
+      background: transparent;
+      color: #e8f0f8;
+    }
+    .nav-button:hover, .nav-button.active { background: #285477; }
+    main { width: 100%; max-width: 1440px; padding: 30px clamp(16px, 3vw, 42px); }
+    .page-heading { margin-bottom: 20px; }
+    .eyebrow { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+    h2 { margin: 3px 0; color: var(--navy); font-size: 27px; }
+    .muted { color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+    .card, .panel {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+      box-shadow: 0 4px 18px rgb(16 36 58 / 4%);
+    }
+    .card { padding: 18px; }
+    .card span { display: block; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .card strong { display: block; margin-top: 5px; color: var(--navy); font-size: 27px; }
+    .panel { margin: 16px 0; padding: 20px; }
+    .panel h3 { margin: 0 0 12px; color: var(--navy); font-size: 18px; }
+    .notice {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid #f2cf8b;
+      border-radius: 10px;
+      background: #fff8e8;
+      color: #633c00;
+    }
+    .notice.info { border-color: #b8d5fa; background: #eff6ff; color: #193c68; }
+    .notice.success { border-color: #a9dfc4; background: #edfff5; color: #075b35; }
+    .toolbar, .form-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    .toolbar > * { flex: 1 1 190px; }
+    .form-row > label { flex: 1 1 180px; }
+    .form-row > button { flex: 0 0 auto; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { color: #52657b; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    tbody tr:hover { background: #f8fafc; }
+    .status { display: inline-block; border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 800; }
+    .status.vigilance { background: #fff1c2; color: #7a4d00; }
+    .status.niveau1 { background: #ffe1bd; color: #8b3c00; }
+    .status.niveau2 { background: #ffe0df; color: #9d2119; }
+    .status.ok { background: #dff8e9; color: #08663b; }
+    .status.insufficient { background: #edf0f4; color: #536273; }
+    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 10px; }
+    .lesson { border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 9px; padding: 11px 12px; background: white; }
+    .lesson strong, .lesson span { display: block; }
+    .lesson span { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; }
+    .empty { padding: 22px; border: 1px dashed #cbd5e1; border-radius: 10px; text-align: center; color: var(--muted); }
+    footer { margin: 25px 0 5px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { display: flex; gap: 5px; overflow-x: auto; padding: 8px; }
+      .nav-button { width: auto; min-width: max-content; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      main { padding-top: 20px; }
+    }
+    @media (max-width: 430px) {
+      .cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .card { padding: 13px; }
+      .card strong { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🎓</div>
+      <div>
+        <h1>SmartAttend</h1>
+        <p>Gestion locale des présences · Génie Biotechnologie S3</p>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside aria-label="Navigation">
+      <button class="nav-button active" data-page="dashboard">⌂ &nbsp; Tableau de bord</button>
+      <button class="nav-button" data-page="attendance">✓ &nbsp; Saisie des présences</button>
+      <button class="nav-button" data-page="warnings">⚠ &nbsp; Avertissements</button>
+      <button class="nav-button" data-page="students">♙ &nbsp; Étudiants</button>
+      <button class="nav-button" data-page="schedule">▦ &nbsp; Emploi du temps</button>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <script>
+    "use strict";
+    const STORAGE_KEY = "smartattend-html-v1";
+    const MIN_SESSIONS_FOR_WARNING = 3;
+    const THRESHOLDS = { vigilance: 10, niveau1: 20, niveau2: 30 };
+    const students = [
+      ["AARAB", "Chaymaa"], ["AMAHOU", "Abdellah"], ["BACHAOUI", "Badr"],
+      ["BAKHOUCH", "ANAS"], ["BELLALLA", "Roua"], ["BINA", "Abdelali"],
+      ["BOUAZZOUNY", "Aya"], ["BOUGRINE", "Ahmed Fadil"], ["CHAFIK", "Yasmine"],
+      ["ELHAMDAOUI", "Ayoub"], ["ELHANI", "Nouhaila"],
+      ["ELKHAOULANIA LIDRISSI", "Imane"], ["ELMADKOURI", "Abderrahman"],
+      ["FACHAR", "Salah Eddine"], ["IRIKI", "Yassmine"], ["JEBABRA", "Aycha"],
+      ["KHAIRI", "Ibtissame"], ["KHOUYA", "Aya"], ["QARMICHE", "Aya"],
+      ["SINAOUI", "Ziyad"], ["WASFI", "Fatima Ez-Zahraa"],
+      ["ZAMZAMI", "Yasmine"], ["ZAMZAMI", "Mounia"]
+    ].map(([nom, prenom], index) => ({
+      id: `BIO-S3-${String(index + 1).padStart(3, "0")}`,
+      nom, prenom, classe: "Génie Biotechnologie S3"
+    }));
+
+    const schedule = [
+      ["Lundi","08:30","10:25","Biochimie Appliquée","SALHI","S2-S14","Cours"],
+      ["Lundi","10:35","12:30","Technologie des omics","TADLAOUI","S2-S14","Cours"],
+      ["Lundi","13:30","17:30","EPS","ADDI","S2-S12","EPS"],
+      ["Mardi","08:30","10:25","Pharmacologie/Toxicologie","GHANNAME","S2-S14","Cours"],
+      ["Mardi","10:35","12:30","Pharmacologie/Toxicologie","GHANNAME","S2-S14","Cours"],
+      ["Mardi","13:30","17:30","Technologie de l’intelligence artificielle","BELHADDAOUI","S2-S14","Cours"],
+      ["Mercredi","08:30","10:25","Français","RIAD","S2-S14","Cours"],
+      ["Mercredi","10:35","12:30","Technologie des omics","TADLAOUI","S2-S14","Cours"],
+      ["Mercredi","13:30","15:25","TP Histologie et biologie du développement","GHANNAME","S9-S10","TP"],
+      ["Mercredi","15:35","17:30","TP Biochimie appliquée et Biochimie clinique","SALHI","S11-S13","TP"],
+      ["Jeudi","08:30","10:25","Biochimie Clinique","SALHI","S2-S14","Cours"],
+      ["Jeudi","10:35","12:30","Anglais","BELHAJ","S2-S14","Cours"],
+      ["Jeudi","13:30","15:25","TP Nanobiotechnologie","MOUSSAFIR","S8-S9","TP"],
+      ["Jeudi","15:35","17:30","TP Technologies des OMICS","TADLAOUI","S10-S11","TP"],
+      ["Vendredi","08:30","10:25","Histologie","GHANNAME","S2-S14","Cours"],
+      ["Vendredi","10:35","12:30","Biologie du développement","GHANNAME","S2-S14","Cours"],
+      ["Vendredi","14:30","17:30","Nanotechnologie","MOUSSAFIR","S2-S14","Cours"]
+    ].map((row, index) => ({
+      id: index + 1, jour: row[0], debut: row[1], fin: row[2],
+      module: row[3], professeur: row[4], semaines: row[5], type: row[6],
+      salle: "Bât. Santé, salle 08"
+    }));
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+          attendance: parsed.attendance && typeof parsed.attendance === "object"
+            ? parsed.attendance : {}
+        };
+      } catch (error) {
+        console.error("Impossible de lire les données SmartAttend locales.", error);
+        return { sessions: [], attendance: {} };
+      }
+    }
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (error) {
+        alert("Enregistrement local impossible. Vérifiez l’espace de stockage du navigateur.");
+        console.error(error);
+        return false;
+      }
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+    function todayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+    }
+    function displayName(student) { return `${student.prenom} ${student.nom}`; }
+    function pageHeading(title, subtitle) {
+      return `<div class="page-heading"><div class="eyebrow">SMARTATTEND / ESPACE UNIVERSITAIRE</div><h2>${title}</h2><div class="muted">${subtitle}</div></div>`;
+    }
+    function attendanceForSession(sessionId, studentId) {
+      return state.attendance[sessionId]?.[studentId] || "";
+    }
+    function studentSummary(student) {
+      const past = state.sessions.filter(session => session.date <= todayIso());
+      const evaluated = past.filter(session =>
+        ["present", "absent", "excused"].includes(attendanceForSession(session.id, student.id))
+      );
+      const absences = evaluated.filter(session => attendanceForSession(session.id, student.id) === "absent").length;
+      const presences = evaluated.filter(session => attendanceForSession(session.id, student.id) === "present").length;
+      const sessions = evaluated.length;
+      const rate = sessions ? Math.round(absences / sessions * 1000) / 10 : 0;
+      let type = "Aucun";
+      if (sessions < MIN_SESSIONS_FOR_WARNING) type = "Données insuffisantes";
+      else if (rate >= THRESHOLDS.niveau2) type = "Avertissement niveau 2";
+      else if (rate >= THRESHOLDS.niveau1) type = "Avertissement niveau 1";
+      else if (rate >= THRESHOLDS.vigilance) type = "Vigilance";
+      return { student, sessions, absences, presences, rate, type };
+    }
+    function badge(type) {
+      const css = {
+        "Aucun": "ok", "Vigilance": "vigilance",
+        "Avertissement niveau 1": "niveau1",
+        "Avertissement niveau 2": "niveau2",
+        "Données insuffisantes": "insufficient"
+      }[type] || "insufficient";
+      return `<span class="status ${css}">${escapeHtml(type)}</span>`;
+    }
+    function renderDashboard() {
+      const summaries = students.map(studentSummary);
+      const eligible = summaries.filter(item => item.sessions >= MIN_SESSIONS_FOR_WARNING);
+      const active = eligible.filter(item => item.type !== "Aucun");
+      const attendanceCount = eligible.reduce((sum, item) => sum + item.presences, 0);
+      const totalEligible = eligible.reduce((sum, item) => sum + item.sessions, 0);
+      const presenceRate = totalEligible ? (attendanceCount / totalEligible * 100).toFixed(1) : "0.0";
+      return pageHeading("Vue d’ensemble", "Suivi local des séances et des présences enregistrées.") +
+        `<div class="cards">
+          <div class="card"><span>Étudiants</span><strong>${students.length}</strong></div>
+          <div class="card"><span>Séances échues</span><strong>${state.sessions.filter(s => s.date <= todayIso()).length}</strong></div>
+          <div class="card"><span>Présences validées</span><strong>${attendanceCount}</strong></div>
+          <div class="card"><span>Taux de présence</span><strong>${presenceRate}%</strong></div>
+        </div>
+        ${active.length ? `<div class="notice">${active.length} étudiant(s) ont atteint un seuil d’absence. Consultez la page « Avertissements ».</div>` : `<div class="notice success">Aucun avertissement actif pour le moment.</div>`}
+        <section class="panel"><h3>Commencer</h3><p class="muted">Créez une séance, puis sélectionnez le statut de chaque étudiant. Les absences non saisies ne sont pas inventées ni comptées.</p><button data-go="attendance">Saisir les présences</button></section>
+        <section class="panel"><h3>Seuils d’exemple</h3><p>Vigilance dès ${THRESHOLDS.vigilance} % · niveau 1 dès ${THRESHOLDS.niveau1} % · niveau 2 dès ${THRESHOLDS.niveau2} % (après ${MIN_SESSIONS_FOR_WARNING} séances échues).</p></section>`;
+    }
+    function renderAttendance() {
+      const sorted = [...state.sessions].sort((a,b) => b.date.localeCompare(a.date));
+      const selectedId = document.getElementById("session-select")?.value || sorted[0]?.id || "";
+      const options = sorted.map(session => `<option value="${escapeHtml(session.id)}" ${session.id === selectedId ? "selected" : ""}>${escapeHtml(session.date)} · ${escapeHtml(session.module)} (${escapeHtml(session.code)})</option>`).join("");
+      const session = sorted.find(item => item.id === selectedId);
+      let content = "";
+      if (!session) {
+        content = `<div class="empty">Créez une séance ci-dessus pour commencer la saisie.</div>`;
+      } else {
+        const rows = students.map(student => {
+          const status = attendanceForSession(session.id, student.id);
+          return `<tr><td>${escapeHtml(student.id)}</td><td>${escapeHtml(student.nom)}</td><td>${escapeHtml(student.prenom)}</td><td><select aria-label="Statut de ${escapeHtml(displayName(student))}" data-student="${student.id}" data-session="${session.id}"><option value="">Non saisi</option><option value="present" ${status === "present" ? "selected" : ""}>Présent</option><option value="absent" ${status === "absent" ? "selected" : ""}>Absent</option><option value="excused" ${status === "excused" ? "selected" : ""}>Excusé</option></select></td></tr>`;
+        }).join("");
+        content = `<div class="table-wrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Prénom</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small muted">« Non saisi » n’est pas considéré comme une absence. Une absence compte dans les avertissements seulement après avoir été enregistrée explicitement.</p><button id="export-button" class="secondary">Exporter les présences CSV</button>`;
+      }
+      return pageHeading("Saisie des présences", "Enregistrez les statuts de façon explicite; les données restent dans ce navigateur.") +
+        `<section class="panel"><h3>Créer une séance</h3><div class="form-row">
+          <label>Cours du planning<select id="lesson-select">${schedule.map(item => `<option value="${item.id}">${escapeHtml(item.jour)} · ${escapeHtml(item.debut)} · ${escapeHtml(item.module)}</option>`).join("")}</select></label>
+          <label>Date<input id="session-date" type="date" value="${todayIso()}"></label>
+          <button id="create-session">Créer la séance</button>
+        </div></section>
+        <section class="panel"><h3>Choisir une séance</h3>${sorted.length ? `<label>Séance<select id="session-select">${options}</select></label>` : `<div class="empty">Aucune séance créée.</div>`}</section>
+        <section class="panel"><h3>Étudiants — ${session ? escapeHtml(session.module) : "aucune séance"}</h3>${content}</section>`;
+    }
+    function renderWarnings() {
+      const summaries = students.map(studentSummary);
+      const eligible = summaries.filter(item => item.sessions >= MIN_SESSIONS_FOR_WARNING);
+      const active = eligible.filter(item => item.type !== "Aucun");
+      const count = type => eligible.filter(item => item.type === type).length;
+      const rows = active.map(item => `<tr><td>${escapeHtml(item.student.id)}</td><td>${escapeHtml(item.student.nom)}</td><td>${escapeHtml(item.student.prenom)}</td><td>${item.sessions}</td><td>${item.absences}</td><td>${item.rate.toFixed(1)}%</td><td>${badge(item.type)}</td></tr>`).join("");
+      const insufficient = summaries.filter(item => item.sessions < MIN_SESSIONS_FOR_WARNING).length;
+      return pageHeading("Avertissements d’absence", "Calculés à partir des séances échues et des absences saisies.") +
+        `<div class="notice info">Seuils d’exemple à adapter au règlement de l’établissement : vigilance à 10 %, niveau 1 à 20 %, niveau 2 à 30 %. Il faut au moins 3 séances échues dont le statut est renseigné. Exemple : 3 absences sur 10 séances évaluées = 30 % → niveau 2.</div>
+        <div class="cards">
+          <div class="card"><span>Vigilance</span><strong>${count("Vigilance")}</strong></div>
+          <div class="card"><span>Avertissement niveau 1</span><strong>${count("Avertissement niveau 1")}</strong></div>
+          <div class="card"><span>Avertissement niveau 2</span><strong>${count("Avertissement niveau 2")}</strong></div>
+          <div class="card"><span>Données insuffisantes</span><strong>${insufficient}</strong></div>
+        </div>
+        <section class="panel"><h3>Étudiants à suivre</h3>${active.length ? `<div class="table-wrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Prénom</th><th>Séances</th><th>Absences</th><th>Taux</th><th>Avertissement</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="empty">Aucun étudiant n’a atteint les seuils d’avertissement.</div>`}</section>
+        <p class="small muted">Seules les séances échues dont le statut a été renseigné sont incluses dans le calcul. Les séances futures et les statuts non saisis sont exclus.</p>`;
+    }
+    function renderStudents() {
+      const rows = students.map(student => {
+        const summary = studentSummary(student);
+        return `<tr><td>${escapeHtml(student.id)}</td><td>${escapeHtml(student.nom)}</td><td>${escapeHtml(student.prenom)}</td><td>${summary.sessions}</td><td>${summary.absences}</td><td>${summary.rate.toFixed(1)}%</td></tr>`;
+      }).join("");
+      return pageHeading("Répertoire des étudiants", "Liste issue du classeur fourni; les notes n’ont pas été importées.") +
+        `<section class="panel"><div class="toolbar"><div><strong>${students.length} étudiants</strong><div class="muted small">Génie Biotechnologie S3</div></div><label>Rechercher<input id="student-search" type="search" placeholder="Nom ou prénom"></label><button id="download-roster" class="secondary">Télécharger CSV</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Identifiant</th><th>Nom</th><th>Prénom</th><th>Séances</th><th>Absences</th><th>Taux</th></tr></thead><tbody id="student-rows">${rows}</tbody></table></div></section>`;
+    }
+    function renderSchedule() {
+      const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"];
+      const contents = days.map(day => `<section class="panel"><h3>${day}</h3><div class="schedule-grid">${schedule.filter(item => item.jour === day).map(item => `<article class="lesson"><strong>${escapeHtml(item.debut)}–${escapeHtml(item.fin)} · ${escapeHtml(item.module)}</strong><span>Pr. ${escapeHtml(item.professeur)} · Semaines ${escapeHtml(item.semaines)}</span><span>${escapeHtml(item.type)} · ${escapeHtml(item.salle)}</span></article>`).join("")}</div></section>`).join("");
+      return pageHeading("Emploi du temps", "Planning du semestre 3 selon le document fourni.") + contents;
+    }
+    const renderers = {
+      dashboard: renderDashboard, attendance: renderAttendance,
+      warnings: renderWarnings, students: renderStudents, schedule: renderSchedule
+    };
+    let currentPage = "dashboard";
+    function render(page = currentPage) {
+      currentPage = page;
+      document.querySelectorAll(".nav-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.page === page);
+      });
+      document.getElementById("main").innerHTML = renderers[page]();
+      bindPageActions();
+    }
+    function bindPageActions() {
+      document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => render(button.dataset.go)));
+      const createButton = document.getElementById("create-session");
+      if (createButton) createButton.addEventListener("click", () => {
+        const lesson = schedule.find(item => item.id === Number(document.getElementById("lesson-select").value));
+        const date = document.getElementById("session-date").value;
+        if (!lesson || !date) { alert("Sélectionnez un cours et une date."); return; }
+        const id = `S-${date}-${lesson.id}`;
+        if (state.sessions.some(session => session.id === id)) {
+          alert("Cette séance est déjà créée pour ce cours et cette date.");
+          return;
+        }
+        state.sessions.push({
+          id, code: `BIO-${date.replaceAll("-", "")}-${String(lesson.id).padStart(2,"0")}`,
+          date, module: lesson.module, jour: lesson.jour
+        });
+        if (saveState()) render("attendance");
+      });
+      document.querySelectorAll("[data-student][data-session]").forEach(select => select.addEventListener("change", () => {
+        const { student, session } = select.dataset;
+        state.attendance[session] ||= {};
+        if (select.value) state.attendance[session][student] = select.value;
+        else delete state.attendance[session][student];
+        saveState();
+      }));
+      const sessionSelect = document.getElementById("session-select");
+      if (sessionSelect) sessionSelect.addEventListener("change", () => render("attendance"));
+      const exportButton = document.getElementById("export-button");
+      if (exportButton) exportButton.addEventListener("click", exportAttendance);
+      const rosterButton = document.getElementById("download-roster");
+      if (rosterButton) rosterButton.addEventListener("click", exportRoster);
+      const search = document.getElementById("student-search");
+      if (search) search.addEventListener("input", () => {
+        const query = search.value.trim().toLocaleLowerCase("fr");
+        document.querySelectorAll("#student-rows tr").forEach(row => {
+          row.hidden = !row.textContent.toLocaleLowerCase("fr").includes(query);
+        });
+      });
+    }
+    function downloadCsv(filename, rows) {
+      const csv = "\uFEFF" + rows.map(row => row.map(value =>
+        `"${String(value ?? "").replaceAll('"', '""')}"`
+      ).join(";")).join("\r\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    }
+    function exportRoster() {
+      downloadCsv("smartattend_etudiants.csv", [
+        ["Identifiant", "Nom", "Prénom", "Classe"],
+        ...students.map(student => [student.id, student.nom, student.prenom, student.classe])
+      ]);
+    }
+    function exportAttendance() {
+      const rows = [["Date", "Séance", "Identifiant", "Nom", "Prénom", "Statut"]];
+      state.sessions.forEach(session => students.forEach(student => {
+        const value = attendanceForSession(session.id, student.id);
+        if (value) rows.push([session.date, session.module, student.id, student.nom, student.prenom, value]);
+      }));
+      downloadCsv("smartattend_presences.csv", rows);
+    }
+    document.querySelectorAll(".nav-button").forEach(button =>
+      button.addEventListener("click", () => render(button.dataset.page))
+    );
+    render();
+  </script>
+</body>
+</html>
